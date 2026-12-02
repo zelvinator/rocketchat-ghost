@@ -18,5 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Retry with backoff on `429` responses, bounded at five seconds.
 - Release pipeline building archives for `linux/amd64`, `linux/arm64`,
   `darwin/amd64`, `darwin/arm64`, and `windows/amd64`.
+- `--doctor` flag validating configuration and Rocket.Chat connectivity,
+  printing a ready-to-paste MCP client config on success.
+- Pre-commit hook (`hooks/pre-commit`) running gofmt, go vet, and go test
+  before every commit. Enable with `git config core.hooksPath hooks`.
 
 [0.1.0]: https://github.com/zelvinator/rocketchat-mcp/releases/tag/v0.1.0

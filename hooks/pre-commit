@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Pre-commit hook for rocketchat-mcp.
+# Runs the same checks as CI so broken code never gets pushed.
+#
+# Enable with:
+#   git config core.hooksPath hooks
+
+set -euo pipefail
+
+fail=0
+
+echo "==> gofmt"
+unformatted=$(gofmt -l .)
+if [ -n "$unformatted" ]; then
+  echo "  gofmt needed for:"
+  echo "  $unformatted"
+  fail=1
+fi
+
+echo "==> go vet"
+if ! go vet ./...; then
+  fail=1
+fi
+
+echo "==> go test"
+if ! go test ./...; then
+  fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "Pre-commit checks failed. Fix the issues above or commit with --no-verify."
+  exit 1
+fi
+
+echo "All checks passed."

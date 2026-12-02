@@ -19,6 +19,19 @@ make build   # produces bin/rocketchat-mcp
 make test    # runs go test ./...
 ```
 
+### Enable the pre-commit hook
+
+The repository ships a [pre-commit hook](hooks/pre-commit) that runs the same
+checks as CI (gofmt, go vet, go test) before every commit. Enable it once
+after cloning:
+
+```bash
+git config core.hooksPath hooks
+```
+
+To skip the hook for a single commit (e.g., committing docs only), use
+`git commit --no-verify`.
+
 ### Project layout
 
 | Path | Purpose |
