@@ -1,16 +1,16 @@
 <div align="center">
 
-# rocketchat-mcp
+# rocketchat-ghost
 
 </div>
 
 [![Go](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go)](https://go.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![GitHub Release](https://img.shields.io/github/v/release/zelvinator/rocketchat-mcp)](https://github.com/zelvinator/rocketchat-mcp/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/zelvinator/rocketchat-ghost)](https://github.com/zelvinator/rocketchat-ghost/releases)
 
-> Read-only access to your Rocket.Chat workspace from any MCP client.
+> Haunting your channels since 2026. Read-only access to your Rocket.Chat workspace from any MCP client.
 
-**rocketchat-mcp** is an [MCP](https://modelcontextprotocol.org/) server that
+**rocketchat-ghost** is an [MCP](https://modelcontextprotocol.org/) server that
 connects to a Rocket.Chat workspace over its REST API and exposes read-only
 tools for listing rooms, reading message history, and searching inside a room.
 The server speaks MCP over `stdio` (default) or streamable HTTP.
@@ -41,7 +41,7 @@ own account — the server can only see what you already see.
 
 ---
 
-## Why rocketchat-mcp?
+## Why rocketchat-ghost?
 
 ### Key Benefits
 
@@ -60,12 +60,12 @@ own account — the server can only see what you already see.
 ### 1. Install
 
 Download a release for your platform from the
-[GitHub Releases](https://github.com/zelvinator/rocketchat-mcp/releases) page
+[GitHub Releases](https://github.com/zelvinator/rocketchat-ghost/releases) page
 and extract it:
 
 ```bash
-curl -LO https://github.com/zelvinator/rocketchat-mcp/releases/latest/download/rocketchat-mcp_0.1.0_linux_amd64.tar.gz
-tar -xzf rocketchat-mcp_0.1.0_linux_amd64.tar.gz
+curl -LO https://github.com/zelvinator/rocketchat-ghost/releases/latest/download/rocketchat-ghost_0.1.0_linux_amd64.tar.gz
+tar -xzf rocketchat-ghost_0.1.0_linux_amd64.tar.gz
 ```
 
 Archives are available for `linux/amd64`, `linux/arm64`, `darwin/amd64`,
@@ -74,9 +74,9 @@ Archives are available for `linux/amd64`, `linux/arm64`, `darwin/amd64`,
 Alternatively, build from source if you have Go 1.25 or newer:
 
 ```bash
-git clone git@github.com:zelvinator/rocketchat-mcp.git
-cd rocketchat-mcp
-make build   # produces bin/rocketchat-mcp
+git clone git@github.com:zelvinator/rocketchat-ghost.git
+cd rocketchat-ghost
+make build   # produces bin/rocketchat-ghost
 ```
 
 ### 2. Create your credentials
@@ -89,7 +89,7 @@ Rocket.Chat workspace:
 1. Open your Rocket.Chat workspace in a browser and click your avatar
    (bottom-left).
 2. Go to **My Account** (or **Account**) → **Personal Access Tokens**.
-3. Click **Add** (or **New token**), give it a name like `rocketchat-mcp`,
+3. Click **Add** (or **New token**), give it a name like `rocketchat-ghost`,
    and save.
 4. Copy the **Token** value it shows. You will not see it again.
 
@@ -111,7 +111,7 @@ export ROCKETCHAT_URL="https://your-workspace.rocket.chat"
 export ROCKETCHAT_USER_ID="your-user-id"
 export ROCKETCHAT_AUTH_TOKEN="your-personal-access-token"
 
-./rocketchat-mcp --doctor
+./rocketchat-ghost --doctor
 ```
 
 It checks that the URL is well-formed, the credentials are set, the
@@ -120,7 +120,7 @@ prints a ready-to-paste MCP client configuration with your values filled
 in. Exit status is `0` when everything passes, `1` otherwise.
 
 ```
-rocketchat-mcp doctor
+rocketchat-ghost doctor
 
   ✓ ROCKETCHAT_URL
   ✓ ROCKETCHAT_USER_ID and ROCKETCHAT_AUTH_TOKEN
@@ -132,7 +132,7 @@ All checks passed. Paste this into your MCP client config:
   {
     "mcpServers": {
       "rocketchat": {
-        "command": "/path/to/rocketchat-mcp",
+        "command": "/path/to/rocketchat-ghost",
         "env": {
           "ROCKETCHAT_URL": "https://your-workspace.rocket.chat",
           "ROCKETCHAT_USER_ID": "your-user-id",
@@ -151,7 +151,7 @@ Add the server to your AI tool's MCP configuration:
 {
   "mcpServers": {
     "rocketchat": {
-      "command": "/path/to/rocketchat-mcp",
+      "command": "/path/to/rocketchat-ghost",
       "env": {
         "ROCKETCHAT_URL": "https://your-workspace.rocket.chat",
         "ROCKETCHAT_USER_ID": "your-user-id",
@@ -178,7 +178,7 @@ claude mcp add rocketchat \
   --env ROCKETCHAT_URL=https://your-workspace.rocket.chat \
   --env ROCKETCHAT_USER_ID=your-user-id \
   --env ROCKETCHAT_AUTH_TOKEN=your-personal-access-token \
-  -- /path/to/rocketchat-mcp
+  -- /path/to/rocketchat-ghost
 ```
 
 ---
@@ -238,7 +238,7 @@ A complete starter file lives in [`.env.example`](.env.example) at the repo root
 ### Command-line flags
 
 ```
-rocketchat-mcp [flags]
+rocketchat-ghost [flags]
 
   -transport string   transport to use: "stdio" or "http" (default "stdio")
   -addr string        listen address for -transport=http (default ":8080")
@@ -330,7 +330,7 @@ environment once at start-up.
 
 The server may not have started. Check your MCP client's logs (Claude
 Desktop: `~/Library/Logs/Claude/mcp*.log` on macOS) for connection errors.
-Run `./rocketchat-mcp --doctor` to confirm the binary works standalone.
+Run `./rocketchat-ghost --doctor` to confirm the binary works standalone.
 
 **Search returns empty results for text you know is there**
 

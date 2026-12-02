@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for looking at `rocketchat-mcp`. This document covers how to set up
+Thank you for looking at `rocketchat-ghost`. This document covers how to set up
 a development environment, understand the codebase, and submit changes.
 
 ## Prerequisites
@@ -13,9 +13,9 @@ a development environment, understand the codebase, and submit changes.
 ## Getting started
 
 ```bash
-git clone git@github.com:zelvinator/rocketchat-mcp.git
-cd rocketchat-mcp
-make build   # produces bin/rocketchat-mcp
+git clone git@github.com:zelvinator/rocketchat-ghost.git
+cd rocketchat-ghost
+make build   # produces bin/rocketchat-ghost
 make test    # runs go test ./...
 ```
 
@@ -36,7 +36,7 @@ To skip the hook for a single commit (e.g., committing docs only), use
 
 | Path | Purpose |
 | --- | --- |
-| `cmd/rocketchat-mcp/` | Entrypoint: flag parsing, logging, signal handling, and the HTTP transport listener. |
+| `cmd/rocketchat-ghost/` | Entrypoint: flag parsing, logging, signal handling, and the HTTP transport listener. |
 | `internal/config/` | Environment-variable configuration (`ROCKETCHAT_*`). |
 | `internal/mcpserver/` | MCP server core: tool registration, request dispatch, Rocket.Chat REST client, and per-tool logic. |
 
@@ -99,4 +99,4 @@ If you are adding a new Rocket.Chat tool:
 ## Questions
 
 Open an issue on the repository. Include the MCP client you are using, the
-server version (`rocketchat-mcp -version`), and any error output.
+server version (`rocketchat-ghost -version`), and any error output.

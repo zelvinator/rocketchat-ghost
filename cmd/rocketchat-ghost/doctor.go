@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"forgejo.srv.hnatekmar.dev/hnatekmar/rocketchat-mcp/internal/config"
+	"forgejo.srv.hnatekmar.dev/hnatekmar/rocketchat-ghost/internal/config"
 )
 
 // doctorResult holds the outcome of a single check.
@@ -104,7 +104,7 @@ func runDoctor(cfg config.Config) int {
 	results = append(results, doctorResult{Check: "Authentication", OK: authOK, Help: authHelp})
 
 	// --- Print results ---
-	fmt.Println("rocketchat-mcp doctor")
+	fmt.Println("rocketchat-ghost doctor")
 	fmt.Println()
 	passed := 0
 	for _, r := range results {
@@ -141,7 +141,7 @@ func printClientConfig(cfg config.Config, userID, authToken string) {
 	configJSON := map[string]any{
 		"mcpServers": map[string]any{
 			"rocketchat": map[string]any{
-				"command": "/path/to/rocketchat-mcp",
+				"command": "/path/to/rocketchat-ghost",
 				"env": map[string]string{
 					"ROCKETCHAT_URL":        cfg.RocketChatURL,
 					"ROCKETCHAT_USER_ID":    userID,

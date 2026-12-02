@@ -55,7 +55,7 @@ func New(opts Options) *mcp.Server {
 	}
 
 	server := mcp.NewServer(&mcp.Implementation{
-		Name:    "rocketchat-mcp",
+		Name:    "rocketchat-ghost",
 		Title:   "Rocket.Chat MCP",
 		Version: opts.Version,
 	}, &mcp.ServerOptions{

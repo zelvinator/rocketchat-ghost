@@ -1,4 +1,4 @@
-module forgejo.srv.hnatekmar.dev/hnatekmar/rocketchat-mcp
+module forgejo.srv.hnatekmar.dev/hnatekmar/rocketchat-ghost
 
 go 1.25.0
 

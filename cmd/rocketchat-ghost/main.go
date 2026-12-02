@@ -1,4 +1,4 @@
-// Command rocketchat-mcp serves Rocket.Chat tools over the Model Context
+// Command rocketchat-ghost serves Rocket.Chat tools over the Model Context
 // Protocol, using stdio or streamable HTTP.
 package main
 
@@ -14,8 +14,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"forgejo.srv.hnatekmar.dev/hnatekmar/rocketchat-mcp/internal/config"
-	"forgejo.srv.hnatekmar.dev/hnatekmar/rocketchat-mcp/internal/mcpserver"
+	"forgejo.srv.hnatekmar.dev/hnatekmar/rocketchat-ghost/internal/config"
+	"forgejo.srv.hnatekmar.dev/hnatekmar/rocketchat-ghost/internal/mcpserver"
 )
 
 // version is set at build time with -ldflags "-X main.version=...".
@@ -32,7 +32,7 @@ func main() {
 }
 
 func run() error {
-	flags := flag.NewFlagSet("rocketchat-mcp", flag.ContinueOnError)
+	flags := flag.NewFlagSet("rocketchat-ghost", flag.ContinueOnError)
 	var (
 		transport   = flags.String("transport", "stdio", `transport to use: "stdio" or "http"`)
 		addr        = flags.String("addr", ":8080", "listen address for -transport=http")

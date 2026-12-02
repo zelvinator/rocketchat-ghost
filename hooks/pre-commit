@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pre-commit hook for rocketchat-mcp.
+# Pre-commit hook for rocketchat-ghost.
 # Runs the same checks as CI so broken code never gets pushed.
 #
 # Enable with:

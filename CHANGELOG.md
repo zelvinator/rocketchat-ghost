@@ -23,4 +23,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pre-commit hook (`hooks/pre-commit`) running gofmt, go vet, and go test
   before every commit. Enable with `git config core.hooksPath hooks`.
 
-[0.1.0]: https://github.com/zelvinator/rocketchat-mcp/releases/tag/v0.1.0
+[0.1.0]: https://github.com/zelvinator/rocketchat-ghost/releases/tag/v0.1.0
