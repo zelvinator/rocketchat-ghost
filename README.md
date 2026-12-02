@@ -19,9 +19,30 @@ speaks MCP over `stdio` (default) or streamable HTTP.
 
 ### 1. Create a personal access token
 
-In your Rocket.Chat workspace open **Profile > Personal Access Tokens** and
-create a token. The server sends the token with every request, so the token's
-permissions become the server's permissions.
+The server talks to Rocket.Chat as *you*. You need two values from your
+Rocket.Chat workspace:
+
+**a. The token**
+
+1. Open your Rocket.Chat workspace in a browser and click your avatar
+   (bottom-left).
+2. Go to **My Account** (or **Account**) → **Personal Access Tokens**.
+3. Click **Add** (or **New token**), give it a name like `rocketchat-mcp`,
+   and save.
+4. Copy the **Token** value it shows. You will not see it again.
+
+**b. The user ID**
+
+On the same Personal Access Tokens page, look at the table row for your
+token — the **User ID** column shows the ID you need. It looks something
+like `aBcDeFgHiJkLmNoPq`.
+
+> If you do not see a User ID column, go to **My Account** → **Profile**;
+> the user ID may be listed there instead.
+
+The server sends the token with every request, so the token's permissions
+are the same as yours. It can only read rooms and messages you can already
+see.
 
 ### 2. Install the binary
 
@@ -46,7 +67,48 @@ cd rocketchat-mcp
 make build   # produces bin/rocketchat-mcp
 ```
 
-### 3. Wire it into your MCP client
+### 3. Verify your setup
+
+Run the built-in doctor before wiring the server into any client:
+
+```bash
+export ROCKETCHAT_URL="https://your-workspace.rocket.chat"
+export ROCKETCHAT_USER_ID="your-user-id"
+export ROCKETCHAT_AUTH_TOKEN="your-personal-access-token"
+
+./rocketchat-mcp -doctor
+```
+
+It checks that the URL is well-formed, the credentials are set, the
+Rocket.Chat API is reachable, and the token authenticates. On success it
+prints a ready-to-paste MCP client configuration with your values filled
+in. Exit status is `0` when everything passes, `1` otherwise.
+
+```
+rocketchat-mcp doctor
+
+  ✓ ROCKETCHAT_URL
+  ✓ ROCKETCHAT_USER_ID and ROCKETCHAT_AUTH_TOKEN
+  ✓ Rocket.Chat reachable
+  ✓ Authentication
+
+All checks passed. Paste this into your MCP client config:
+
+  {
+    "mcpServers": {
+      "rocketchat": {
+        "command": "/path/to/rocketchat-mcp",
+        "env": {
+          "ROCKETCHAT_URL": "https://your-workspace.rocket.chat",
+          "ROCKETCHAT_USER_ID": "your-user-id",
+          "ROCKETCHAT_AUTH_TOKEN": "abcd...wxyz"
+        }
+      }
+    }
+  }
+```
+
+### 4. Wire it into your MCP client
 
 Use the path to the extracted binary and the credentials from step 1. The
 JSON block below works for most clients; pick the tab for yours if you want
@@ -115,6 +177,7 @@ rocketchat-mcp [flags]
   -transport string   transport to use: "stdio" or "http" (default "stdio")
   -addr string        listen address for -transport=http (default ":8080")
   -log-level string   log level: debug, info, warn, or error (default "info")
+  -doctor             validate configuration and Rocket.Chat connectivity, then exit
   -version            print the version and exit
 ```
 
@@ -194,6 +257,61 @@ Most sessions follow the same shape:
    `next_before` until you have enough history.
 4. Call `rocketchat_search_messages` to look up specific messages, combining
    text with `from:<user>` or `mention:<user>` filters.
+
+## Example session
+
+Once the server is running, an LLM with MCP access can do things like this
+without you leaving the chat:
+
+> "What was discussed in the #devops channel this week?"
+
+The LLM calls the tools in order and reports back:
+
+1. `rocketchat_list_channels` → finds the room ID for `#devops`.
+2. `rocketchat_list_messages` with `room_id` and a `before`/`after` range →
+   returns the week's messages, newest first.
+3. Summarises the result for you.
+
+> "Did anyone share a link about Karpenter in #devops last month?"
+
+1. `rocketchat_list_channels` → finds the room ID.
+2. `rocketchat_search_messages` with `query: "has:url"`, `author` set if you
+   want a specific person, and the date range from the question →
+   returns matching messages.
+
+Because the server is read-only, the worst a mistake can do is show you
+something you already had permission to see.
+
+## Troubleshooting
+
+**`-doctor` says "Rocket.Chat reachable" failed**
+
+The URL is wrong or the workspace is behind a VPN/firewall. Test with
+`curl https://your-workspace.rocket.chat/api/v1/info` — you should get a
+JSON response.
+
+**`-doctor` says "Authentication" failed with HTTP 401**
+
+The user ID does not match the token. Both values come from the same
+Personal Access Tokens page in Rocket.Chat. If you copied the user ID from
+your profile page instead, try the one shown next to the token.
+
+**Tools return "ROCKETCHAT_USER_ID and ROCKETCHAT_AUTH_TOKEN are required"**
+
+The MCP client was not started with both environment variables. Check the
+client config for typos, then restart the client — the server reads its
+environment once at start-up.
+
+**The LLM says it cannot see any Rocket.Chat tools**
+
+The server may not have started. Check your MCP client's logs (Claude
+Desktop: `~/Library/Logs/Claude/mcp*.log` on macOS) for connection errors.
+Run `./rocketchat-mcp -doctor` to confirm the binary works standalone.
+
+**Search returns empty results for text you know is there**
+
+Rocket.Chat's search may not index recent messages immediately. Try
+`rocketchat_list_messages` with a time range instead.
 
 ## Errors and rate limits
 

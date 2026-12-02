@@ -38,6 +38,7 @@ func run() error {
 		addr        = flags.String("addr", ":8080", "listen address for -transport=http")
 		logLevel    = flags.String("log-level", "info", "log level: debug, info, warn, or error")
 		showVersion = flags.Bool("version", false, "print the version and exit")
+		showDoctor  = flags.Bool("doctor", false, "validate configuration and Rocket.Chat connectivity, then exit")
 	)
 	flags.Usage = func() {
 		fmt.Fprintf(flags.Output(), "Usage: %s [flags]\n\n", flags.Name())
@@ -51,17 +52,21 @@ func run() error {
 		return nil
 	}
 
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+
+	if *showDoctor {
+		os.Exit(runDoctor(cfg))
+	}
+
 	level, err := parseLogLevel(*logLevel)
 	if err != nil {
 		return err
 	}
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
 	slog.SetDefault(logger)
-
-	cfg, err := config.Load()
-	if err != nil {
-		return err
-	}
 
 	server := mcpserver.New(mcpserver.Options{
 		RocketChatURL: cfg.RocketChatURL,
