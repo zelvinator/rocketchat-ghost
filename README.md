@@ -34,11 +34,27 @@ curl -LO https://github.com/zelvinator/rocketchat-mcp/releases/latest/download/r
 tar -xzf rocketchat-mcp_0.1.0_linux_amd64.tar.gz
 ```
 
-The archive expands to `rocketchat-mcp` and a copy of `README.md`.
+The archive expands to `rocketchat-mcp` and a copy of `README.md`. Archives
+are available for `linux/amd64`, `linux/arm64`, `darwin/amd64`,
+`darwin/arm64`, and `windows/amd64`.
+
+Alternatively, build from source if you have Go 1.25 or newer:
+
+```bash
+git clone git@github.com:zelvinator/rocketchat-mcp.git
+cd rocketchat-mcp
+make build   # produces bin/rocketchat-mcp
+```
 
 ### 3. Wire it into your MCP client
 
-Use the path to the extracted binary and the credentials from step 1.
+Use the path to the extracted binary and the credentials from step 1. The
+JSON block below works for most clients; pick the tab for yours if you want
+a copy-paste example.
+
+**Claude Desktop** — edit `claude_desktop_config.json` (macOS:
+`~/Library/Application Support/Claude/`, Windows:
+`%APPDATA%\Claude\`), then restart the app.
 
 ```json
 {
@@ -54,6 +70,22 @@ Use the path to the extracted binary and the credentials from step 1.
   }
 }
 ```
+
+**Cursor** — add the same JSON block to `.cursor/mcp.json` (project) or
+`~/.cursor/mcp.json` (global), then reload the window.
+
+**Claude Code** — add the server from the terminal instead:
+
+```bash
+claude mcp add rocketchat \
+  --env ROCKETCHAT_URL=https://your-workspace.rocket.chat \
+  --env ROCKETCHAT_USER_ID=your-user-id \
+  --env ROCKETCHAT_AUTH_TOKEN=your-personal-access-token \
+  -- /path/to/rocketchat-mcp
+```
+
+Other clients that speak stdio MCP use the same shape: a command, no args,
+and the three environment variables above.
 
 `ROCKETCHAT_URL` must include the scheme (`https://` or `http://`) and the
 hostname; the server strips any trailing slash. All three variables are read
@@ -207,6 +239,11 @@ The release pipeline builds archives for `linux/amd64`, `linux/arm64`,
 `darwin/amd64`, `darwin/arm64`, and `windows/amd64`, then uploads them to a
 GitHub release together with a `checksums.txt`.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, project layout,
+testing, and how to submit a pull request.
+
 ## License
 
-See the repository for license terms.
+Distributed under the [MIT License](LICENSE).
