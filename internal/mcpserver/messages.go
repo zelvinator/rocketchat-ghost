@@ -44,9 +44,14 @@ type messageInfo struct {
 }
 
 type messageAttachment struct {
-	Title  string            `json:"title,omitempty" jsonschema:"attachment title"`
-	Text   string            `json:"text,omitempty" jsonschema:"attachment text"`
-	Fields []attachmentField `json:"fields,omitempty" jsonschema:"attachment fields"`
+	Title     string            `json:"title,omitempty" jsonschema:"attachment title"`
+	TitleLink string            `json:"title_link,omitempty" jsonschema:"link for the attachment title"`
+	Text      string            `json:"text,omitempty" jsonschema:"attachment text"`
+	ImageURL  string            `json:"image_url,omitempty" jsonschema:"image URL"`
+	ThumbURL  string            `json:"thumb_url,omitempty" jsonschema:"thumbnail URL"`
+	AudioURL  string            `json:"audio_url,omitempty" jsonschema:"audio URL"`
+	VideoURL  string            `json:"video_url,omitempty" jsonschema:"video URL"`
+	Fields    []attachmentField `json:"fields,omitempty" jsonschema:"attachment fields"`
 }
 
 type attachmentField struct {
@@ -137,6 +142,9 @@ func addMessageTools(server *mcp.Server, api *rocketAPI, hasCredentials bool) {
 }
 
 func listMessages(ctx context.Context, api *rocketAPI, args listMessagesArgs) (*mcp.CallToolResult, listMessagesOutput, error) {
+	ctx, cancel := api.toolContext(ctx)
+	defer cancel()
+
 	if args.RoomID == "" {
 		return nil, listMessagesOutput{}, errors.New("room_id is required")
 	}
@@ -214,6 +222,9 @@ func listMessages(ctx context.Context, api *rocketAPI, args listMessagesArgs) (*
 }
 
 func searchMessages(ctx context.Context, api *rocketAPI, args searchMessagesArgs) (*mcp.CallToolResult, searchMessagesOutput, error) {
+	ctx, cancel := api.toolContext(ctx)
+	defer cancel()
+
 	if args.RoomID == "" {
 		return nil, searchMessagesOutput{}, errors.New("room_id is required")
 	}

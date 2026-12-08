@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -60,7 +61,7 @@ func TestRocketChatMeRequestFailed(t *testing.T) {
 	if !result.IsError {
 		t.Fatalf("rocketchat_me returned no tool error: %s", textOf(result))
 	}
-	if text := textOf(result); !strings.Contains(text, "success=false") {
+	if text := textOf(result); !strings.Contains(text, "unauthorized") {
 		t.Errorf("rocketchat_me content = %q, want it to report the failed request", text)
 	}
 }
@@ -128,16 +129,25 @@ func TestListTools(t *testing.T) {
 
 func connect(t *testing.T, url, userID, authToken string) *mcp.ClientSession {
 	t.Helper()
-
-	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
-	t.Cleanup(cancel)
-
-	server := New(Options{
+	return connectWithOptions(t, Options{
 		RocketChatURL: url,
 		UserID:        userID,
 		AuthToken:     authToken,
 		Version:       "test",
 	})
+}
+
+func connectWithOptions(t *testing.T, opts Options) *mcp.ClientSession {
+	t.Helper()
+
+	if opts.Version == "" {
+		opts.Version = "test"
+	}
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+
+	server := New(opts)
 	clientTransport, serverTransport := mcp.NewInMemoryTransports()
 
 	serverSession, err := server.Connect(ctx, serverTransport, nil)
@@ -178,6 +188,11 @@ func decodeStructured(t *testing.T, result *mcp.CallToolResult, out any) {
 
 func newFakeRocketChat(t *testing.T, failMe bool) string {
 	t.Helper()
+	return newFakeRocketChatWithCounter(t, failMe, nil)
+}
+
+func newFakeRocketChatWithCounter(t *testing.T, failMe bool, counter *requestCounter) string {
+	t.Helper()
 
 	channelMessages := []map[string]any{
 		{
@@ -202,7 +217,8 @@ func newFakeRocketChat(t *testing.T, failMe bool) string {
 			"u":   map[string]any{"_id": "user-2", "username": "bob", "name": "Bob"},
 			"attachments": []any{
 				map[string]any{
-					"title": "Loki error logs",
+					"title":     "Loki error logs",
+					"image_url": "https://chat.example.com/file-upload/abc/error.png",
 					"fields": []any{
 						map[string]any{"title": "Status", "value": "RESOLVED"},
 					},
@@ -244,6 +260,9 @@ func newFakeRocketChat(t *testing.T, failMe bool) string {
 	}
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if counter != nil {
+			counter.add(r.URL.Path)
+		}
 		if r.Header.Get("X-User-Id") != "user-1" || r.Header.Get("X-Auth-Token") != "token-1" {
 			writeJSON(w, http.StatusUnauthorized, map[string]any{"success": false, "error": "unauthorized"})
 			return
@@ -468,4 +487,26 @@ func textOf(result *mcp.CallToolResult) string {
 		}
 	}
 	return text.String()
+}
+
+// requestCounter counts fake Rocket.Chat requests by path.
+type requestCounter struct {
+	mu     sync.Mutex
+	counts map[string]int
+}
+
+func newRequestCounter() *requestCounter {
+	return &requestCounter{counts: make(map[string]int)}
+}
+
+func (c *requestCounter) add(path string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.counts[path]++
+}
+
+func (c *requestCounter) get(path string) int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.counts[path]
 }

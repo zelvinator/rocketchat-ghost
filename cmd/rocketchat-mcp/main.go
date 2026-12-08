@@ -64,11 +64,17 @@ func run() error {
 	}
 
 	server := mcpserver.New(mcpserver.Options{
-		RocketChatURL: cfg.RocketChatURL,
-		UserID:        cfg.UserID,
-		AuthToken:     cfg.AuthToken,
-		Version:       version,
-		Logger:        logger,
+		RocketChatURL:  cfg.RocketChatURL,
+		UserID:         cfg.UserID,
+		AuthToken:      cfg.AuthToken,
+		Version:        version,
+		Logger:         logger,
+		MaxConcurrency: cfg.MaxConcurrency,
+		RetryBudget:    cfg.RetryBudget,
+		MaxAttempts:    cfg.MaxAttempts,
+		CacheTTL:       cfg.CacheTTL,
+		LiveTTL:        cfg.LiveTTL,
+		CacheMaxBytes:  int64(cfg.CacheMaxBytes),
 	})
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

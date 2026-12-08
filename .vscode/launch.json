@@ -1,0 +1,53 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run (stdio)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/rocketchat-mcp",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run (HTTP)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/rocketchat-mcp",
+      "args": ["-transport", "http", "-addr", ":8080"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug (stdio)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/rocketchat-mcp",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug (HTTP)",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${workspaceFolder}/cmd/rocketchat-mcp",
+      "args": ["-transport", "http", "-addr", ":8080"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug current file",
+      "type": "go",
+      "request": "launch",
+      "mode": "debug",
+      "program": "${file}"
+    },
+    {
+      "name": "Debug tests in package",
+      "type": "go",
+      "request": "launch",
+      "mode": "test",
+      "program": "${fileDirname}"
+    }
+  ]
+}

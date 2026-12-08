@@ -69,6 +69,9 @@ func addDMTools(server *mcp.Server, api *rocketAPI, hasCredentials bool) {
 }
 
 func listDMs(ctx context.Context, api *rocketAPI, args listDMsArgs) (*mcp.CallToolResult, listDMsOutput, error) {
+	ctx, cancel := api.toolContext(ctx)
+	defer cancel()
+
 	limit := clampLimit(args.Limit, defaultDMLimit, maxDMLimit)
 
 	var response dmListResponse

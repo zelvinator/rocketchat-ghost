@@ -74,8 +74,13 @@ func addChannelTools(server *mcp.Server, api *rocketAPI, hasCredentials bool) {
 }
 
 func listChannels(ctx context.Context, api *rocketAPI, args listChannelsArgs) (*mcp.CallToolResult, listChannelsOutput, error) {
+	ctx, cancel := api.toolContext(ctx)
+	defer cancel()
+
 	limit := clampLimit(args.Limit, defaultChannelLimit, maxChannelLimit)
-	query := url.Values{"count": {strconv.Itoa(limit)}}
+	// Always request the maximum, then slice locally. The response then has
+	// one cache key per endpoint instead of one per limit.
+	query := url.Values{"count": {strconv.Itoa(maxChannelLimit)}}
 
 	var channelResponse roomListResponse
 	if err := api.get(ctx, "channels.list", query, &channelResponse); err != nil {

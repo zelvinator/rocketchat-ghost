@@ -35,8 +35,14 @@ func TestListMessagesChannelFirstPage(t *testing.T) {
 	if len(attachmentMessage.Attachments) != 1 || attachmentMessage.Attachments[0].Title != "Loki error logs" {
 		t.Errorf("attachments = %+v", attachmentMessage.Attachments)
 	}
-	if len(attachmentMessage.Attachments) == 1 && len(attachmentMessage.Attachments[0].Fields) != 1 {
-		t.Errorf("attachment fields = %+v", attachmentMessage.Attachments[0].Fields)
+	if len(attachmentMessage.Attachments) == 1 {
+		attachment := attachmentMessage.Attachments[0]
+		if attachment.ImageURL != "https://chat.example.com/file-upload/abc/error.png" {
+			t.Errorf("attachment image URL = %q", attachment.ImageURL)
+		}
+		if len(attachment.Fields) != 1 {
+			t.Errorf("attachment fields = %+v", attachment.Fields)
+		}
 	}
 
 	if text := textOf(result); !strings.Contains(text, "Next page: use before=2026-11-08T13:00:00Z") {

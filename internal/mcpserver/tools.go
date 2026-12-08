@@ -30,7 +30,7 @@ type meOutput struct {
 	Status   string `json:"status,omitempty" jsonschema:"presence status"`
 }
 
-func addTools(server *mcp.Server, rocket *gorocketClient, api *rocketAPI, hasCredentials bool) {
+func addTools(server *mcp.Server, api *rocketAPI, hasCredentials bool) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "ping",
 		Title:       "Ping",
@@ -48,7 +48,10 @@ func addTools(server *mcp.Server, rocket *gorocketClient, api *rocketAPI, hasCre
 			return nil, meOutput{}, ErrNoCredentials
 		}
 
-		response, err := call(ctx, rocket.me)
+		ctx, cancel := api.toolContext(ctx)
+		defer cancel()
+
+		response, err := api.me(ctx)
 		if err != nil {
 			return nil, meOutput{}, fmt.Errorf("get current Rocket.Chat user: %w", err)
 		}
