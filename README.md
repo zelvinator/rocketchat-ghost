@@ -1,6 +1,6 @@
 # rocketchat-ghost
 
-Haunting your coworkers. Hunting the past. Hurting no-one.
+> Haunting your coworkers. Hunting the past. Hurting no-one.
 
 An [MCP](https://modelcontextprotocol.org/) server for Rocket.Chat. It connects
 to a Rocket.Chat workspace over the REST API. It gives your MCP client read-only
