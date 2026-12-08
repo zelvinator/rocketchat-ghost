@@ -1,26 +1,22 @@
-# rocketchat-mcp
+# rocketchat-ghost
+
+Haunting your coworkers. Hunting the past. Hurting no-one.
 
 An [MCP](https://modelcontextprotocol.org/) server for Rocket.Chat. It connects
 to a Rocket.Chat workspace over the REST API. It gives your MCP client read-only
 access to rooms and message history. The server provides MCP over `stdio`
 (default) or streamable HTTP.
 
-**Read-only.** The server has no write tools. No tool can change Rocket.Chat
-state. The server sends your access token with every request. It can see exactly
-what your account can see, and no more.
-
 ## What you can ask it
 
-After you connect the server, write to your MCP client in normal language. The
-client selects the tool.
+Your channels hold thousands of messages. You need the one from last Tuesday
+that mentions the API change. Ask your AI instead of scrolling.
 
-- "Which Rocket.Chat user does this server act as?"
-- "List the channels I can read."
-- "List the private groups I can read."
-- "Show my direct messages, most recent first."
-- "Read the last 50 messages in #general."
-- "Read the messages in #general from last week."
-- "Search #general for messages from alice that mention deploy."
+- "What did alice say about the API change last week?"
+- "Find the deploy status from #deploys on Friday."
+- "Who mentioned the outage in #incidents?"
+- "What have I done this week based on my Rocket.Chat history?"
+- "Show me the last 50 messages in #general."
 
 See [docs/tools.md](docs/tools.md) for the full tool reference.
 
@@ -35,43 +31,43 @@ In your Rocket.Chat workspace, open your avatar menu and go to
 **Profile > Personal Access Tokens**.
 
 1. Enter a name for the token.
-2. Select **Ignore Two Factor Authentication** unless your workspace requires
-   the code.
+2. Select **Ignore Two Factor Authentication**. The server cannot enter a 2FA
+   code. Without this, API calls fail on workspaces that enforce 2FA.
 3. Click **Add**. Then click **Verify** and enter your password or 2FA code.
 
 Copy both values now:
 
 - **Personal access token** — a long string
-- **User ID** — for example `rbAXPnMktTFbNpwtJ`
+- **User ID** — for example `wXkZqLmNrStUvAyB`
 
-The token has the same permissions as your account. It can see every room that
-your account can see. If you lose either value, revoke the token and create a
-new one.
+Rocket.Chat does not offer scoped tokens. The token has the same permissions
+as your account. It can see every room that your account can see. This server
+calls only read-only API methods. It cannot send messages or change settings.
+If you lose either value, revoke the token and create a new one.
 
 ### 2. Install
 
-On Linux or macOS, run:
+Pick the method that fits your setup. You will need the binary path in
+step 3.
+
+**Pre-built binary** (no Go required):
+
+Download the archive for your system from the
+[releases page](https://github.com/zelvinator/rocketchat-ghost/releases).
+Expand it. Compare the SHA-256 checksum with `checksums.txt` on the same
+page. On Windows, the binary is `rocketchat-mcp.exe`.
+
+**Build from source** (requires Go 1.25+):
+
+Clone the repository from GitHub or Forgejo, then run:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/zelvinator/rocketchat-mcp/main/install.sh | sh
+go install ./cmd/rocketchat-mcp
 ```
 
-The script downloads the latest release for your system, expands it, and
-prints the path to the binary. Record the path. Step 3 needs it.
-
-On Windows, download the `.zip` from the
-[releases page](https://github.com/zelvinator/rocketchat-mcp/releases),
-expand it, and record the path to `rocketchat-mcp.exe`.
-
-If you prefer not to run a downloaded script, the
-[releases page](https://github.com/zelvinator/rocketchat-mcp/releases) has a
-`tar.gz` for your system. Expand it and use the binary inside. Compare the
-SHA-256 checksum with `checksums.txt` on the same page.
+The binary lands in `$(go env GOPATH)/bin/rocketchat-mcp`.
 
 ### 3. Connect your client
-
-You need three values: the workspace URL, the token, and the user ID from
-step 1. You also need the binary path from step 2.
 
 #### Claude Code
 
@@ -86,8 +82,7 @@ claude mcp add \
   -- /path/to/rocketchat-mcp
 ```
 
-`--scope user` makes the server available in every project. Remove that flag
-to limit the server to the current project.
+`--scope user` makes the server available in every project.
 
 Inside a Claude Code session, run `/mcp`. Select `rocketchat` to see its
 tools.
@@ -95,14 +90,13 @@ tools.
 #### Claude Desktop
 
 In Claude Desktop, open the **Claude** menu in the system menu bar. Go to
-**Settings > Developer > Edit Config**. That button creates the file if it
-does not exist.
+**Settings > Developer > Edit Config**.
 
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
 
-Add the `rocketchat` entry under the existing `mcpServers` object.
-Do not replace the whole file.
+If the file already has an `mcpServers` object, add the `rocketchat` entry
+inside it. If not, copy the JSON below. Do not replace the rest of the file.
 
 ```json
 {
@@ -164,4 +158,4 @@ make run-http        # runs the server over HTTP on :8080
 
 ## License
 
-See the repository for license terms.
+[MIT](LICENSE)

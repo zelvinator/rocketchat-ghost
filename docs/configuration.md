@@ -7,8 +7,7 @@ The server reads these credential variables.
 - `ROCKETCHAT_AUTH_TOKEN` (required) — Rocket.Chat personal access token.
 
 The server starts without credentials so that `ping` stays usable during
-configuration. Every other tool returns an error until you set both credential
-variables.
+configuration.
 
 The server reads these variables once at start-up. Restart your MCP client after
 you change them.
@@ -20,12 +19,7 @@ you change them.
 - `ROCKETCHAT_MAX_ATTEMPTS` (default `5`) — maximum HTTP attempts for one request.
 - `ROCKETCHAT_CACHE_TTL` (default `300s`) — lifetime of room metadata, room lists, and history pages with a `before` bound. Set to `0` to disable.
 - `ROCKETCHAT_LIVE_TTL` (default `15s`) — lifetime of the newest history page and search results. Set to `0` to disable.
-- `ROCKETCHAT_CACHE_MAX_BYTES` (default `64MiB`) — memory limit for the response cache. Accepts a byte count or a unit suffix such as `KB`, `MB`, `GB`, `KiB`, `MiB`, or `GiB`. Suffixes are 1024-based.
-
-The `ROCKETCHAT_MAX_CONCURRENCY`, `ROCKETCHAT_RETRY_BUDGET`, and
-`ROCKETCHAT_MAX_ATTEMPTS` values must be greater than zero. The cache values
-must not be negative. A `ROCKETCHAT_CACHE_MAX_BYTES` value of `0` uses the
-default of 64 MiB.
+- `ROCKETCHAT_CACHE_MAX_BYTES` (default `64MiB`) — memory limit for the response cache. Accepts a byte count or a unit suffix such as `KB`, `MB`, `GB`, `KiB`, `MiB`, or `GiB`. Suffixes are 1024-based. A value of `0` uses the default.
 
 A starter file is in [`.env.example`](../.env.example) at the repository root.
 The server does not read a `.env` file. Put the values in your MCP client
@@ -34,9 +28,9 @@ shows.
 
 ## Retries
 
-One tool call has a retry budget. The default budget is 60 seconds. The server
-retries a `429` response, a retryable `5xx` status, or a transport error. It
-stops at `ROCKETCHAT_MAX_ATTEMPTS` or when the budget ends.
+One tool call has a retry budget. The server retries a `429` response, a
+retryable `5xx` status, or a transport error. It stops at
+`ROCKETCHAT_MAX_ATTEMPTS` or when the budget ends.
 
 A `429` response with `Retry-After` pauses all Rocket.Chat requests in the
 process. When the retries end, the error reports the wait time.
