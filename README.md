@@ -141,50 +141,50 @@ If you get an error, see [docs/troubleshooting.md](docs/troubleshooting.md).
 The quickstart stores the token in plain text in the client configuration file.
 For a single-user desktop setup this is the standard approach for MCP servers
 and is acceptable. If you run the server on a shared host or want tighter
-control, use the HTTP transport with a systemd service instead. The token
-then lives in one root-owned file and the client config carries no secret.
+control, use the HTTP transport with a systemd **user** service instead. The
+token then lives in one user-owned file with mode 0600 and the client config
+carries no secret.
 
-### Run as a service (recommended for shared hosts)
+### Run as a user service (recommended for shared hosts)
 
-1. Create the credential file:
+1. Create the credential file in your user config:
 
    ```sh
-   sudo tee /etc/rocketchat-mcp.env > /dev/null <<'EOF'
+   mkdir -p ~/.config/rocketchat-mcp
+   cat > ~/.config/rocketchat-mcp/env <<'EOF'
    ROCKETCHAT_URL=https://your-workspace.rocket.chat
    ROCKETCHAT_USER_ID=your-user-id
    ROCKETCHAT_AUTH_TOKEN=your-personal-access-token
    EOF
-   sudo chmod 600 /etc/rocketchat-mcp.env
-   sudo chown root:root /etc/rocketchat-mcp.env
+   chmod 600 ~/.config/rocketchat-mcp/env
    ```
 
-2. Create `/etc/systemd/system/rocketchat-mcp.service`:
+2. Create `~/.config/systemd/user/rocketchat-mcp.service`:
 
    ```ini
    [Unit]
    Description=Rocket.Chat MCP server (HTTP)
-   After=network-online.target
 
    [Service]
-   EnvironmentFile=/etc/rocketchat-mcp.env
-   ExecStart=/usr/local/bin/rocketchat-mcp -transport http -addr 127.0.0.1:8081
+   EnvironmentFile=%h/.config/rocketchat-mcp/env
+   ExecStart=%h/.local/bin/rocketchat-mcp -transport http -addr 127.0.0.1:8081
    Restart=on-failure
-   DynamicUser=yes
    NoNewPrivileges=yes
-   ProtectSystem=strict
-   ProtectHome=yes
-   ReadOnlyPaths=/etc/rocketchat-mcp.env
+   PrivateTmp=yes
 
    [Install]
-   WantedBy=multi-user.target
+   WantedBy=default.target
    ```
 
 3. Enable and start:
 
    ```sh
-   sudo systemctl daemon-reload
-   sudo systemctl enable --now rocketchat-mcp
+   systemctl --user daemon-reload
+   systemctl --user enable --now rocketchat-mcp
    ```
+
+   The service runs when you are logged in. To keep it running after
+   logout (for a headless server), also run `sudo loginctl enable-linger $USER`.
 
 4. Point your client at the HTTP endpoint instead of a binary command:
 
@@ -206,12 +206,13 @@ then lives in one root-owned file and the client config carries no secret.
    }
    ```
 
-The server binds to loopback only. Other machines on the network cannot reach
-it. A caller that can reach the port acts as the configured token's user, so
-the threat model shifts from "any process running as my user can read the
-config file" to "any local process can reach port 8081" — equivalent on a
-single-user machine, but the credential file has cleaner permissions and is
-not read by the client at all.
+The server binds to loopback only. Other machines on the network cannot
+reach it. A caller that can reach the port acts as the configured token's
+user, so the threat model shifts from "any process running as my user can
+read the config file" to "any process on the host can reach port 8081" —
+the credential file has cleaner permissions and is not read by the client
+at all, but loopback is shared across the host, so the port is not
+user-isolated by itself.
 
 ### Wrapper script (stdio without plaintext in the client config)
 
@@ -221,24 +222,24 @@ references only the script path:
 
 ```sh
 #!/bin/sh
-# /usr/local/bin/rocketchat-mcp-wrapper — chmod 755
+# ~/.local/bin/rocketchat-mcp-wrapper — chmod 700
 set -a
-. /etc/rocketchat-mcp.env
+. ~/.config/rocketchat-mcp/env
 set +a
-exec /usr/local/bin/rocketchat-mcp
+exec ~/.local/bin/rocketchat-mcp
 ```
 
-Point the client at the wrapper. The credential file stays root-owned and
+Point the client at the wrapper. The credential file stays user-owned and
 mode 0600.
 
 ### What this does not protect against
 
-A process running as your user (or as the service's dynamic user) can still
-read `/proc/<pid>/environ` while the server runs and see the token. The
-token is scoped to one account with the permissions that account has; this
-server only calls read-only API methods. For workspaces where you need
-per-client isolation, use a separate bot account with a separate token per
-deployment.
+A process running as your user can still read `/proc/<pid>/environ` while
+the server runs and see the token. Any local process can connect to a
+loopback port regardless of which user owns it. The token is scoped to one
+account with the permissions that account has; this server only calls
+read-only API methods. For workspaces where you need per-client isolation,
+use a separate bot account with a separate token per deployment.
 
 ## Documentation
 
