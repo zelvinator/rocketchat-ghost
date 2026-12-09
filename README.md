@@ -72,13 +72,12 @@ The binary lands in `$(go env GOPATH)/bin/rocketchat-mcp`.
 #### Claude Code
 
 ```sh
-claude mcp add \
+claude mcp add rocketchat \
   --transport stdio \
   --scope user \
   --env ROCKETCHAT_URL=https://your-workspace.rocket.chat \
   --env ROCKETCHAT_USER_ID=your-user-id \
   --env ROCKETCHAT_AUTH_TOKEN=your-personal-access-token \
-  rocketchat \
   -- /path/to/rocketchat-mcp
 ```
 
@@ -136,6 +135,110 @@ Rocket.Chat user your-username (your-user-id)
 ```
 
 If you get an error, see [docs/troubleshooting.md](docs/troubleshooting.md).
+
+## Hardening
+
+The quickstart stores the token in plain text in the client configuration file.
+For a single-user desktop setup this is the standard approach for MCP servers
+and is acceptable. If you run the server on a shared host or want tighter
+control, use the HTTP transport with a systemd service instead. The token
+then lives in one root-owned file and the client config carries no secret.
+
+### Run as a service (recommended for shared hosts)
+
+1. Create the credential file:
+
+   ```sh
+   sudo tee /etc/rocketchat-mcp.env > /dev/null <<'EOF'
+   ROCKETCHAT_URL=https://your-workspace.rocket.chat
+   ROCKETCHAT_USER_ID=your-user-id
+   ROCKETCHAT_AUTH_TOKEN=your-personal-access-token
+   EOF
+   sudo chmod 600 /etc/rocketchat-mcp.env
+   sudo chown root:root /etc/rocketchat-mcp.env
+   ```
+
+2. Create `/etc/systemd/system/rocketchat-mcp.service`:
+
+   ```ini
+   [Unit]
+   Description=Rocket.Chat MCP server (HTTP)
+   After=network-online.target
+
+   [Service]
+   EnvironmentFile=/etc/rocketchat-mcp.env
+   ExecStart=/usr/local/bin/rocketchat-mcp -transport http -addr 127.0.0.1:8081
+   Restart=on-failure
+   DynamicUser=yes
+   NoNewPrivileges=yes
+   ProtectSystem=strict
+   ProtectHome=yes
+   ReadOnlyPaths=/etc/rocketchat-mcp.env
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+3. Enable and start:
+
+   ```sh
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now rocketchat-mcp
+   ```
+
+4. Point your client at the HTTP endpoint instead of a binary command:
+
+   ```sh
+   claude mcp add rocketchat \
+     --transport http \
+     --url http://127.0.0.1:8081/mcp
+   ```
+
+   For Claude Desktop, use the `url` key instead of `command` and `env`:
+
+   ```json
+   {
+     "mcpServers": {
+       "rocketchat": {
+         "url": "http://127.0.0.1:8081/mcp"
+       }
+     }
+   }
+   ```
+
+The server binds to loopback only. Other machines on the network cannot reach
+it. A caller that can reach the port acts as the configured token's user, so
+the threat model shifts from "any process running as my user can read the
+config file" to "any local process can reach port 8081" — equivalent on a
+single-user machine, but the credential file has cleaner permissions and is
+not read by the client at all.
+
+### Wrapper script (stdio without plaintext in the client config)
+
+If you want stdio transport without a service, a wrapper script reads the
+token from a protected file and execs the binary. The client config
+references only the script path:
+
+```sh
+#!/bin/sh
+# /usr/local/bin/rocketchat-mcp-wrapper — chmod 755
+set -a
+. /etc/rocketchat-mcp.env
+set +a
+exec /usr/local/bin/rocketchat-mcp
+```
+
+Point the client at the wrapper. The credential file stays root-owned and
+mode 0600.
+
+### What this does not protect against
+
+A process running as your user (or as the service's dynamic user) can still
+read `/proc/<pid>/environ` while the server runs and see the token. The
+token is scoped to one account with the permissions that account has; this
+server only calls read-only API methods. For workspaces where you need
+per-client isolation, use a separate bot account with a separate token per
+deployment.
 
 ## Documentation
 
