@@ -24,9 +24,9 @@ See [docs/tools.md](docs/tools.md) for the full tool reference.
 
 You need a Rocket.Chat workspace URL, a personal access token, your user ID,
 and an MCP client. Step 1 gets the token and user ID in one visit. The
-quickstart stores the token in plain text in the client config, which is
-standard for MCP servers but not appropriate on shared hosts — see
-[docs/hardening.md](docs/hardening.md) if that applies to you.
+quickstart stores the token in plain text in the client config, which AI
+agents with file access can read — see
+[docs/hardening.md](docs/hardening.md) for ways to avoid that.
 
 ### 1. Get your token and user ID
 
