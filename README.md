@@ -189,9 +189,7 @@ carries no secret.
 4. Point your client at the HTTP endpoint instead of a binary command:
 
    ```sh
-   claude mcp add rocketchat \
-     --transport http \
-     --url http://127.0.0.1:8081/mcp
+   claude mcp add --transport http rocketchat http://127.0.0.1:8081/mcp
    ```
 
    For Claude Desktop, use the `url` key instead of `command` and `env`:
